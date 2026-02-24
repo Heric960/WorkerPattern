@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Worker Gallery</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #f4f4f9; }
+        .container { max-width: 800px; margin: auto; }
+        .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; margin-top: 30px; }
+        .img-card { background: white; padding: 10px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        img { max-width: 100%; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Processador de Imagens Go</h1>
+        <form action="/upload" method="post" enctype="multipart/form-data">
+            <input type="file" name="image" required>
+            <button type="submit">Upload</button>
+        </form>
+
+        <div class="gallery" id="gallery">
+            </div>
+    </div>
+
+    <script>
+        async function loadGallery() {
+            const response = await fetch('/gallery');
+            const data = await response.json();
+            const gallery = document.getElementById('gallery');
+            gallery.innerHTML = data.map(task => `
+                <div class="img-card">
+                    <img src="/view/thumb_${task.file_name}" alt="Thumbnail">
+                    <p><small>${task.original_name}</small></p>
+                </div>
+            `).join('');
+        }
+        loadGallery();
+        setInterval(loadGallery, 5000);
+        gallery.innerHTML = data.map(task => `
+            <div class="img-card" id="task-${task.ID}">
+                <img src="/view/thumb_${task.file_name}" alt="Thumbnail">
+                <p><small>${task.original_name}</small></p>
+                <button onclick="deleteImage(${task.ID})" style="color: red; cursor: pointer;">Excluir</button>
+            </div>
+        `).join('')
+        async function deleteImage(id) {
+            if (!confirm("Tem certeza que deseja apagar?")) return;
+    
+            const response = await fetch(`/images/${id}`, { method: 'DELETE' });
+            if (response.ok) {
+                document.getElementById(`task-${id}`).remove();
+            } else {
+                alert("Erro ao deletar imagem");
+            }
+        }
+    </script>
+</body>
+</html>

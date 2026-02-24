@@ -1,0 +1,32 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_SOURCE=postgresql://heric:senha123@db:5432/worker_pattern?sslmode=disable
+      - WORKER_COUNT=10
+    volumes:
+      - ./uploads:/root/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "heric", "-d", "worker_pattern"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    environment:
+      - POSTGRES_USER=heric
+      - POSTGRES_PASSWORD=senha123
+      - POSTGRES_DB=worker_pattern
+    ports:
+      - "5434:5432" 
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
